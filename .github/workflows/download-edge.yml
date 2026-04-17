@@ -1,18 +1,25 @@
-# .github/workflows/download-edge.yml
-name: Download Edge for Mac
-on: workflow_dispatch
-jobs:
-  download:
-    runs-on: macos-latest
-    steps:
-      - name: Get Edge PKG URL
-        run: |
-          URL=$(curl -sI "https://go.microsoft.com/fwlink/?linkid=2069439" | grep -i location | cut -d' ' -f2)
-          echo "EDGE_URL=$URL" >> $GITHUB_ENV
-      - name: Download
-        run: curl -L -o MicrosoftEdge.pkg "$EDGE_URL"
-      - name: Upload as Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: MicrosoftEdge-macOS
-          path: MicrosoftEdge.pkg
+  name: Download Edge macOS
+
+  on:
+    workflow_dispatch:
+      inputs:
+        edge_url:
+          description: Edge DMG 下载地址
+          required: false
+          default: https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/897aa370-de25-41e0-9664-a7944796d7ee/MicrosoftEdge-147.0.3912.72.dmg
+
+  jobs:
+    download:
+      runs-on: ubuntu-latest
+      steps:
+        - name: Download Edge DMG
+          run: |
+            curl -fL "${{ github.event.inputs.edge_url || 'https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/897aa370-de25-41e0-9664-a7944796d7ee/MicrosoftEdge-147.0.3912.72.dmg' }}" \
+              -o MicrosoftEdge-macOS.dmg
+
+        - name: Upload Artifact
+          uses: actions/upload-artifact@v4
+          with:
+            name: MicrosoftEdge-macOS
+            path: MicrosoftEdge-macOS.dmg
+            retention-days: 1
